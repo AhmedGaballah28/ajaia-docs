@@ -155,6 +155,7 @@ export function DocumentWorkspace({
   const isOwner = doc.access === "owner";
 
   const [title, setTitle] = useState(doc.title);
+  const lastSavedTitle = useRef(doc.title);
   const [saveState, setSaveState] = useState<SaveState>("saved");
   const [savedAt, setSavedAt] = useState<Date | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -181,6 +182,7 @@ export function DocumentWorkspace({
         const data = await res.json().catch(() => ({}));
         throw new Error(data.error ?? "Could not save.");
       }
+      if (typeof body.title === "string" && body.title.trim()) lastSavedTitle.current = body.title.trim();
       setError(null);
       setSavedAt(new Date());
       const hasMore =
@@ -255,6 +257,9 @@ export function DocumentWorkspace({
   function onTitleChange(value: string) {
     setTitle(value);
     if (!canEdit) return;
+    // An empty title is not worth an error message: hold the value locally and
+    // put the last saved title back when the field loses focus.
+    if (!value.trim()) return;
     pending.current.title = value;
     scheduleSave();
   }
@@ -300,6 +305,11 @@ export function DocumentWorkspace({
             aria-label="Document title"
             onChange={(e) => onTitleChange(e.target.value)}
             onBlur={() => {
+              if (!title.trim()) {
+                setTitle(lastSavedTitle.current);
+                delete pending.current.title;
+                return;
+              }
               if (pending.current.title !== undefined) {
                 if (timer.current) clearTimeout(timer.current);
                 void flush();
