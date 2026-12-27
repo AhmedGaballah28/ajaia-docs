@@ -89,6 +89,9 @@ container comes up in a working state instead of an empty one. The consequence i
 reviewer creates is lost on the next restart. Attaching a persistent disk at `/data` (a paid Render
 feature) makes data durable with no code change.
 
+On Render's free plan the service also sleeps after a period of inactivity, so the first request
+after a quiet spell takes up to a minute to wake the container; after that it is fast again.
+
 Set these environment variables on the host:
 
 | Variable         | Purpose                                              | Default                        |

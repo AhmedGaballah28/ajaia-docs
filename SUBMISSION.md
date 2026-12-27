@@ -56,7 +56,8 @@ Checked in a real browser against the production build; screenshots in `screensh
   changes until reload; the last save wins. This is the biggest gap against "Google-Docs-like".
 - **Ephemeral data on the free hosting tier.** The app reseeds on boot, so on Render's free plan
   anything a reviewer creates disappears on restart. Documented in the README; a paid disk at
-  `/data` fixes it without code changes.
+  `/data` fixes it without code changes. The free instance also sleeps when idle, so the first
+  request after a quiet spell takes up to a minute.
 - **Authentication is demo-grade.** Three seeded users, signed cookie, no sign-up, no password reset,
   no server-side session revocation. `SESSION_SECRET` must be set on a public host (a dev fallback
   is used otherwise).
