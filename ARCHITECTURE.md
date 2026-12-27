@@ -91,7 +91,7 @@ The result becomes a new document owned by the uploader, titled from the filenam
 
 ## Tests
 
-`npm test` runs 14 Vitest tests against the real service layer with an in-memory database, plus one
+`npm test` runs 17 Vitest tests: 14 against the real service layer with an in-memory database, plus one
 that writes to a temp file, closes the connection, reopens it and asserts that documents, content
 and shares are still there. They cover the rules that are expensive to get wrong: ownership vs
 sharing, viewer vs editor, role updates replacing rather than duplicating a share, revocation,
@@ -99,7 +99,9 @@ validation, and the import conversions.
 
 The UI was verified separately in a real browser (headless Chrome driving the running app): create,
 format, import, share, switch users, edit as the shared user, check the read-only view, restart the
-server and confirm the content is unchanged.
+server and confirm the content is unchanged. The last three tests call the sign-in and sign-out route
+handlers directly with an internal (`0.0.0.0:10000`) request URL and assert the redirect is relative —
+that is the proxy bug that would otherwise only show up in production.
 
 ## With another day
 

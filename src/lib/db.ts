@@ -63,8 +63,12 @@ export function migrate(db: DB): void {
  * Idempotent: safe to run on every boot.
  */
 export function seed(db: DB): void {
+  // Upsert, not INSERT OR IGNORE: the demo accounts must always accept the
+  // documented password, even if an older database file already holds a row
+  // with a different hash (a container restart can reuse the filesystem).
   const insertUser = db.prepare(
-    "INSERT OR IGNORE INTO users (email, name, password_hash) VALUES (?, ?, ?)",
+    `INSERT INTO users (email, name, password_hash) VALUES (?, ?, ?)
+     ON CONFLICT(email) DO UPDATE SET password_hash = excluded.password_hash`,
   );
   const findUser = db.prepare("SELECT id FROM users WHERE email = ?");
   const countDocs = db.prepare("SELECT COUNT(*) AS n FROM documents");

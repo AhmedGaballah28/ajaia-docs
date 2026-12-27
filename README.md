@@ -30,7 +30,8 @@ Tests:
 npm test
 ```
 
-The database file is created and seeded automatically on first boot, so there is no migration step.
+The database file is created and seeded automatically on first boot (the demo users are upserted, so
+the documented password always works), so there is no migration step.
 It lives in `./data/app.db` by default; set `DATA_DIR` (or `DATABASE_PATH`) to put it elsewhere.
 
 ### Seeded demo accounts

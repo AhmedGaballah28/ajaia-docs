@@ -38,6 +38,10 @@ Short and honest, because the point of this file is to show how I work rather th
 - **Session cookie always marked `Secure`.** Correct on a TLS host, but it silently breaks sign-in
   when someone runs `npm start` over plain HTTP on a LAN address. Now `Secure` is set only when the
   request actually arrived over HTTPS.
+- **An absolute redirect after sign-in.** `NextResponse.redirect(new URL("/", request.url))` works on
+  localhost and breaks on Render, where `request.url` is the container's internal `0.0.0.0:10000` — the
+  browser follows it and gets "refused to connect". Found by testing the deployed app, not the local one;
+  now a relative `Location` header with a regression test.
 - **A full Markdown parser dependency.** Rejected: a small subset converter is less code, easier to
   test, and does not drag in its own HTML sanitiser that would then need auditing.
 - **Real-time collaboration.** Explicitly out of scope for this task; I did not want a websocket
@@ -48,7 +52,7 @@ Short and honest, because the point of this file is to show how I work rather th
 
 ## How correctness and UX were verified
 
-1. **Unit/integration tests** (`npm test`, 14 tests) against the real service layer: ownership,
+1. **Unit/integration tests** (`npm test`, 17 tests) against the real service layer: ownership,
    viewer vs editor, share updates replacing duplicates, revocation, 404 vs 403, validation,
    import conversions, and persistence across a database reopen.
 2. **A real browser run** against the production build: sign in, create a document, apply bold,

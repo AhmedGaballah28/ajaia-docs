@@ -16,7 +16,7 @@ ajaia-assignment/
 │   ├── app/               pages (/login, /, /docs/[id]) and API routes
 │   ├── components/        editor workspace, toolbar, share panel, upload, lists
 │   └── lib/               db + seeding, service layer, import, validation, session
-├── tests/documents.test.ts  14 Vitest tests over the real service layer
+├── tests/                17 Vitest tests: service rules, persistence, and the auth routes
 └── screenshots/           evidence of the end-to-end run described below
 ```
 
@@ -47,8 +47,9 @@ Checked in a real browser against the production build; screenshots in `screensh
 8. **Persistence.** The server was stopped and restarted against the same SQLite file: title,
    formatting, both users' edits, the share and the imported document were all still there (`12`,
    `13`).
-9. **Tests.** `npm test` → 14 passing, including a test that reopens the database file and asserts
-   documents, content and shares survived.
+9. **Tests.** `npm test` → 17 passing, including one that reopens the database file and asserts
+   documents, content and shares survived, and three that pin the sign-in/sign-out redirects to
+   relative paths (see below).
 
 ## What is incomplete or known to be rough
 
@@ -58,7 +59,10 @@ Checked in a real browser against the production build; screenshots in `screensh
   anything a reviewer creates disappears on restart. Documented in the README; a paid disk at
   `/data` fixes it without code changes. The free instance also sleeps when idle, so the first
   request after a quiet spell takes up to a minute.
-- **Authentication is demo-grade.** Three seeded users, signed cookie, no sign-up, no password reset,
+- **Authentication is demo-grade.** The sign-in and sign-out redirects are relative on purpose: behind
+a proxy the request URL is the container's internal address (`http://0.0.0.0:10000` on Render), and an
+absolute redirect built from it lands the browser on an unreachable host. A test covers it.
+ Three seeded users, signed cookie, no sign-up, no password reset,
   no server-side session revocation. `SESSION_SECRET` must be set on a public host (a dev fallback
   is used otherwise).
 - **Markdown import covers a subset.** Headings, lists, bold, italic, inline code and links. Fenced
